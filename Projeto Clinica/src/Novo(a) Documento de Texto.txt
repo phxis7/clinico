@@ -1,0 +1,182 @@
+GerenciadorClinica
+└── src
+    ├── Paciente.java
+public class Paciente {
+    private static int contador = 1;
+    private int id;
+    private String nome;
+    private int idade;
+    private String sintoma;
+
+    public Paciente(String nome, int idade, String sintoma) {
+        this.id = contador++;
+        this.nome = nome;
+        this.idade = idade;
+        this.sintoma = sintoma;
+    }
+
+    public int getId() { return id; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+
+    public int getIdade() { return idade; }
+    public void setIdade(int idade) { this.idade = idade; }
+
+    public String getSintoma() { return sintoma; }
+    public void setSintoma(String sintoma) { this.sintoma = sintoma; }
+
+    public String exibirInfo() {
+        return "ID: " + id + " | Nome: " + nome + " | Idade: " + idade + " | Sintoma: " + sintoma;
+    }
+}
+
+    ├── FilaDeAtendimento.java
+import java.util.LinkedList;
+
+public class FilaDeAtendimento {
+    private LinkedList<Paciente> fila;
+
+    public FilaDeAtendimento() {
+        fila = new LinkedList<>();
+    }
+
+    public void adicionarPaciente(Paciente p) {
+        fila.addLast(p);
+        System.out.println("Paciente adicionado à fila: " + p.getNome());
+    }
+
+    public Paciente atenderPaciente() {
+        if (!fila.isEmpty()) {
+            return fila.removeFirst();
+        }
+        System.out.println("A fila está vazia!");
+        return null;
+    }
+
+    public boolean estaVazia() {
+        return fila.isEmpty();
+    }
+
+    public void mostrarFila() {
+        if (fila.isEmpty()) {
+            System.out.println("A fila está vazia!");
+        } else {
+            System.out.println("Fila de atendimento:");
+            for (Paciente p : fila) {
+                System.out.println(p.exibirInfo());
+            }
+        }
+    }
+}
+
+    ├── PilhaHistoricoAtendimentos.java
+import java.util.Stack;
+
+public class PilhaHistoricoAtendimentos {
+    private Stack<Paciente> historico;
+
+    public PilhaHistoricoAtendimentos() {
+        historico = new Stack<>();
+    }
+
+    public void adicionarAoHistorico(Paciente p) {
+        historico.push(p);
+    }
+
+    public Paciente verUltimoAtendido() {
+        if (!historico.isEmpty()) {
+            return historico.peek();
+        }
+        System.out.println("Histórico vazio!");
+        return null;
+    }
+
+    public void mostrarHistorico() {
+        if (historico.isEmpty()) {
+            System.out.println("Histórico vazio!");
+        } else {
+            System.out.println("Histórico de atendimentos (mais recente primeiro):");
+            for (int i = historico.size() - 1; i >= 0; i--) {
+                System.out.println(historico.get(i).exibirInfo());
+            }
+        }
+    }
+}
+
+    └── GerenciadorClinica.java
+import java.util.Scanner;
+
+public class GerenciadorClinica {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        FilaDeAtendimento fila = new FilaDeAtendimento();
+        PilhaHistoricoAtendimentos historico = new PilhaHistoricoAtendimentos();
+        boolean sair = false;
+
+        while (!sair) {
+            System.out.println("\n===============================");
+            System.out.println("1. Adicionar novo paciente à fila");
+            System.out.println("2. Atender próximo paciente");
+            System.out.println("3. Exibir fila de atendimento");
+            System.out.println("4. Exibir histórico de atendimentos");
+            System.out.println("5. Sair");
+            System.out.println("===============================");
+
+            System.out.print("Escolha uma opção: ");
+            if (!sc.hasNextInt()) {
+                System.out.println("Entrada inválida! Digite um número entre 1 e 5.");
+                sc.next();
+                continue;
+            }
+            int opcao = sc.nextInt();
+            sc.nextLine();
+
+            if (opcao == 1) {
+                System.out.print("Nome do paciente: ");
+                String nome = sc.nextLine();
+
+                int idade;
+                while (true) {
+                    System.out.print("Idade do paciente: ");
+                    if (sc.hasNextInt()) {
+                        idade = sc.nextInt();
+                        sc.nextLine();
+                        break;
+                    } else {
+                        System.out.println("Idade inválida! Digite um número inteiro.");
+                        sc.next();
+                    }
+                }
+
+                System.out.print("Sintoma do paciente: ");
+                String sintoma = sc.nextLine();
+
+                Paciente p = new Paciente(nome, idade, sintoma);
+                fila.adicionarPaciente(p);
+
+            } else if (opcao == 2) {
+                Paciente atendido = fila.atenderPaciente();
+                if (atendido != null) {
+                    System.out.println("Atendendo paciente:");
+                    System.out.println(atendido.exibirInfo());
+                    historico.adicionarAoHistorico(atendido);
+                }
+
+            } else if (opcao == 3) {
+                fila.mostrarFila();
+
+            } else if (opcao == 4) {
+                historico.mostrarHistorico();
+
+            } else if (opcao == 5) {
+                System.out.println("Saindo...");
+                sair = true;
+
+            } else {
+                System.out.println("Opção inválida! Digite um número entre 1 e 5.");
+            }
+        }
+
+        sc.close();
+    }
+}
